@@ -26,8 +26,8 @@ The assistant answers from a library guide written into the [system instructions
 Use Node.js 24 and npm. The root package contains the Vercel handlers. The development server has its own dependencies in `backend/`.
 
 ```sh
-git clone https://github.com/callmeHeinHtet/Chatbot.git
-cd Chatbot
+git clone https://github.com/callmeHeinHtet/rsu-library-assistant.git
+cd rsu-library-assistant
 npm ci
 npm run install:all
 ```
