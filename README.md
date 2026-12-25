@@ -1,52 +1,41 @@
-# Rangsit University Library Assistant
+# RSU Library Assistant
 
-An AI-powered chatbot assistant for the Rangsit University Library that helps students and faculty with library-related inquiries.
+An English and Thai guide to Rangsit University Library. Students can browse resources, switch languages or ask a follow-up question without leaving the library site.
 
-## Features
+[Open the demo](https://chatbot-omega-ecru-39.vercel.app/) · [Ask the assistant](https://chatbot-omega-ecru-39.vercel.app/chatbot.html) · [About the developer](https://heinhtetsoe.cc/)
 
-- Interactive AI chatbot for library assistance
-- Quick links for common queries
-- Real-time response system
-- Dark/Light theme support
-- Responsive design
-- Multi-language support (EN/TH)
+[![RSU Library homepage with English and Thai controls, a search field, library hours and a chat shortcut](docs/library.webp)](https://chatbot-omega-ecru-39.vercel.app/)
 
-## Technical Details
+## Try a conversation
 
-- Uses Google's Gemini Pro AI model for natural language processing
-- Built with vanilla JavaScript
-- Responsive CSS with modern design principles
-- Real-time chat interface
+Open **Ask AI** and type “How can I access databases from home?” Follow up with “Who can I contact for help?” Switch to Thai and try “ห้องสมุดเปิดกี่โมง” to start a new conversation.
 
-## Setup
+The assistant answers from a library guide written into the [system instructions](api/_lib/systemInstruction.js). Hours, links and room counts are examples. Verify current details with the library. The demo cannot reserve a room or look up a live borrowing record.
 
-1. Clone the repository
-```bash
-git clone https://github.com/callmeHeinHtet/rsu-library-assistant.git
+## How it works
+
+| Decision | Implementation |
+| --- | --- |
+| Keep the site usable without a model call | Plain HTML, CSS and JavaScript serve resources, services and news. [Language preferences](js/i18n.js) persist across pages. |
+| Keep questions in context | The [chat client](js/chatbot.js) keeps recent messages in memory. Clearing the chat or changing language starts over. |
+| Bound each request | The [chat endpoint](api/chat.js) validates the message, limits it to 2,000 characters and sends up to 20 previous messages to Gemini. |
+| Keep model access on the server | The browser posts to `/api/chat`. [Express](backend/server.js) handles it locally and Vercel functions handle the deployed version. Both read `GEMINI_API_KEY` on the server. |
+
+## Run locally
+
+Use Node.js 24 and npm. The root package contains the Vercel handlers. The development server has its own dependencies in `backend/`.
+
+```sh
+git clone https://github.com/callmeHeinHtet/Chatbot.git
+cd Chatbot
+npm ci
+npm run install:all
 ```
 
-2. Configure API Key
-- Get your API key from Google AI Studio
-- Update the API key in `js/config.js`
+Copy [backend/.env.example](backend/.env.example) to `backend/.env`, set `GEMINI_API_KEY` to your own key and run `npm start`. Open [localhost:8765](http://localhost:8765). The local server checks for a key at startup. Keep it out of browser code and version control.
 
-3. Run the application
-- Use a local server to serve the files
-- Open `index.html` in your browser
+## Test without a key
 
-## Usage
+After `npm ci`, run `npm test`. The [API tests](test/chat.test.js) use Node’s built-in test runner and a local stand-in for the model response. They check rejected requests, the history window and reply extraction. They make no calls to Gemini.
 
-The chatbot can help with:
-- Finding books and resources
-- Library hours and services
-- Study room bookings
-- Online database access
-
-## Library Information
-
-- Hours: Mon-Fri 8:00-20:00, Sat-Sun 9:00-17:00
-- Location: 52/347 Muang-Ake, Phaholyothin Road, Lak-Hok, Muang, Pathumthani 12000
-- Contact: library@rsu.ac.th, Tel: 02-997-2222 ext. 3461
-
-## Security Note
-
-Make sure to keep your API key secure and never commit it directly to the repository. 
+To check the UI manually, switch between English and Thai, reload to verify the language preference, and use **Clear** to start a new conversation.
